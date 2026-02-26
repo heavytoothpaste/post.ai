@@ -1,0 +1,10 @@
+{
+  "name": "post-ai",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": {
+    "desktop": "cd desktop && npm run dev",
+    "desktop:build": "cd desktop && npm run build",
+    "web": "cd web && npm run dev"
+  }
+}

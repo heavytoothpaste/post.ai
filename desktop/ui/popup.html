@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>post.ai</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="panel">
+    <header>
+      <span class="logo">post.ai</span>
+    </header>
+    <nav>
+      <button type="button" data-action="fill-field" class="nav-btn">
+        <span class="label">Show Fill overlay</span>
+        <span class="hint">Click into a text field, then use Fill to paste</span>
+      </button>
+      <button type="button" data-action="open-website" class="nav-btn link">
+        <span class="label">Onboarding website</span>
+      </button>
+    </nav>
+    <footer>
+      <p class="status" id="status">Ready</p>
+    </footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

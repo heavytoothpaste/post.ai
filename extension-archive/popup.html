@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>post.ai</h1>
+      <p class="tagline">Your AI for job applications</p>
+    </header>
+
+    <section id="onboarding" class="card">
+      <h2>Get started</h2>
+      <p>Help post.ai know you better so it can fill applications accurately.</p>
+
+      <label class="label">Gmail / email context (optional)</label>
+      <textarea id="gmailSummary" rows="4" placeholder="Paste a summary of your email history, or describe your professional communication style and key contacts..."></textarea>
+
+      <label class="label">ChatGPT / interests (optional)</label>
+      <textarea id="chatgptSummary" rows="4" placeholder="Paste a summary of your ChatGPT history or describe your interests, projects, and how you usually write..."></textarea>
+
+      <button id="saveProfile" class="btn primary">Save & continue</button>
+    </section>
+
+    <section id="status" class="card subtle">
+      <h3>Your profile</h3>
+      <p id="profileStatus">Not set up yet. Add Gmail and ChatGPT context above.</p>
+      <p id="memoryCount" class="small"></p>
+    </section>
+
+    <section class="card subtle">
+      <h3>How to use</h3>
+      <ol class="steps">
+        <li>Open any job application page.</li>
+        <li>Click into a text field (e.g. “Tell us about yourself”).</li>
+        <li>Click the <strong>Fill with post.ai</strong> button that appears.</li>
+        <li>Post.ai will fill the field using your profile and context.</li>
+      </ol>
+    </section>
+
+    <section class="card subtle">
+      <label class="label">API URL (backend)</label>
+      <input type="text" id="apiBase" placeholder="http://localhost:3000" />
+      <p class="small">Leave default if you run the Next.js app locally.</p>
+    </section>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

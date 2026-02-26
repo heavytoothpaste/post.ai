@@ -1,0 +1,100 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --gradient-start: #faf8ff;
+  --gradient-mid: #f0f4ff;
+  --gradient-end: #f5f0ff;
+  --bubble-1: rgba(200, 220, 255, 0.4);
+  --bubble-2: rgba(230, 210, 255, 0.35);
+  --bubble-3: rgba(210, 235, 255, 0.4);
+  --card-bg: rgba(255, 255, 255, 0.85);
+  --card-border: rgba(255, 255, 255, 0.9);
+  --shadow-soft: 0 8px 32px rgba(120, 120, 160, 0.08);
+  --shadow-bubble: 0 20px 60px rgba(100, 100, 140, 0.06);
+  --radius-bubble: 1.5rem;
+  --radius-pill: 2rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  background: linear-gradient(160deg, var(--gradient-start) 0%, var(--gradient-mid) 45%, var(--gradient-end) 100%);
+  background-attachment: fixed;
+  color: #1a1a2e;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .bubble-bg {
+    position: fixed;
+    pointer-events: none;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.9;
+    z-index: 0;
+  }
+
+  .card-bubble {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: var(--radius-bubble);
+    border: 1px solid var(--card-border);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .card-bubble-hover:hover {
+    box-shadow: var(--shadow-bubble);
+    border-color: rgba(255, 255, 255, 1);
+  }
+
+  .input-soft {
+    @apply w-full px-4 py-2.5 rounded-xl border border-white/60 bg-white/70;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+    transition: box-shadow 0.2s, border-color 0.2s;
+  }
+  .input-soft::placeholder {
+    color: #94a3b8;
+  }
+  .input-soft:focus {
+    outline: none;
+    border-color: rgba(148, 163, 184, 0.4);
+    box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.15);
+  }
+
+  .btn-primary {
+    @apply px-5 py-2.5 rounded-xl font-medium transition-all duration-200;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    color: white;
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+  }
+  .btn-primary:hover:not(:disabled) {
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.45);
+    transform: translateY(-1px);
+  }
+  .btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .btn-ghost {
+    @apply px-5 py-2.5 rounded-xl font-medium border border-slate-200/80 bg-white/60 text-slate-700;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    transition: all 0.2s;
+  }
+  .btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: rgba(148, 163, 184, 0.3);
+  }
+
+  .link-soft {
+    @apply text-indigo-600 font-medium underline underline-offset-2 decoration-indigo-300/60 hover:decoration-indigo-500;
+  }
+}
