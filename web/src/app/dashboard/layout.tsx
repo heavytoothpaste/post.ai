@@ -22,7 +22,7 @@ export default async function DashboardLayout({
     <div className="min-h-screen">
       <header className="sticky top-0 z-20 border-b border-white/40 bg-white/70 backdrop-blur-xl">
         <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
-          <Link href="/dashboard" className="font-semibold text-slate-800">
+          <Link href="/" className="font-semibold text-slate-800">
             post.ai
           </Link>
           <nav className="flex items-center gap-1">

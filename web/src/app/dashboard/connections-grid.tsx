@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { PROVIDERS, type ProviderId } from "./providers";
@@ -11,15 +11,29 @@ type ConnectionRow = {
   connected_at: string | null;
 };
 
-function AppLogo({ providerId }: { providerId: string }) {
+function AppLogo({ providerId, size = "md" }: { providerId: string; size?: "sm" | "md" }) {
+  const [imgFailed, setImgFailed] = useState(false);
   const p = PROVIDERS.find((x) => x.id === providerId);
   if (!p) return null;
+  const dim = size === "sm" ? "w-8 h-8" : "w-10 h-10";
+  if (imgFailed) {
+    return (
+      <div
+        className={`${dim} rounded-xl flex items-center justify-center text-white font-semibold flex-shrink-0 ${size === "sm" ? "text-sm" : "text-lg"}`}
+        style={{ background: p.color }}
+      >
+        {p.letter.length > 1 ? <span className="text-[10px]">{p.letter}</span> : p.letter}
+      </div>
+    );
+  }
   return (
-    <div
-      className="w-12 h-12 rounded-xl flex items-center justify-center text-white font-semibold text-lg flex-shrink-0"
-      style={{ background: p.color }}
-    >
-      {p.letter.length > 1 ? <span className="text-xs">{p.letter}</span> : p.letter}
+    <div className={`${dim} rounded-xl flex-shrink-0 flex items-center justify-center overflow-hidden bg-slate-100`}>
+      <img
+        src={p.logoUrl}
+        alt=""
+        className="w-full h-full object-contain"
+        onError={() => setImgFailed(true)}
+      />
     </div>
   );
 }
@@ -30,13 +44,25 @@ export function ConnectionsGrid({
   initialConnections: ConnectionRow[];
 }) {
   const [connections, setConnections] = useState(initialConnections);
-  const [showAddModal, setShowAddModal] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [loading, setLoading] = useState<string | null>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const supabase = createClient();
 
   const connected = connections.filter((c) => c.status === "connected");
   const connectedIds = new Set(connected.map((c) => c.provider));
+
+  useEffect(() => {
+    if (!dropdownOpen) return;
+    function handleClickOutside(e: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [dropdownOpen]);
 
   async function addConnection(providerId: ProviderId) {
     setLoading(providerId);
@@ -52,7 +78,7 @@ export function ConnectionsGrid({
       .single();
     if (row) setConnections((c) => [...c.filter((x) => x.provider !== providerId), row]);
     setLoading(null);
-    setShowAddModal(false);
+    setDropdownOpen(false);
     router.refresh();
   }
 
@@ -73,17 +99,44 @@ export function ConnectionsGrid({
         <p className="text-slate-600 text-sm">
           {connected.length === 0 ? "No connections yet." : `${connected.length} connected`}
         </p>
-        <button type="button" onClick={() => setShowAddModal(true)} className="btn-primary py-2 px-4 text-sm">
-          Add connection
-        </button>
+        <div className="relative" ref={dropdownRef}>
+          <button
+            type="button"
+            onClick={() => setDropdownOpen((o) => !o)}
+            className="btn-primary py-2 px-4 text-sm flex items-center gap-2"
+          >
+            Add connection
+            <svg className={`w-4 h-4 transition-transform ${dropdownOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          {dropdownOpen && (
+            <div className="absolute right-0 top-full mt-1.5 min-w-[220px] rounded-xl border border-slate-200 bg-white shadow-lg py-1 z-20">
+              {PROVIDERS.map((p) => {
+                const added = connectedIds.has(p.id);
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => !added && addConnection(p.id)}
+                    disabled={added || loading === p.id}
+                    className="w-full flex items-center gap-2.5 py-2 px-3 rounded-lg hover:bg-slate-50 transition text-left disabled:opacity-60 disabled:cursor-default"
+                  >
+                    <AppLogo providerId={p.id} size="sm" />
+                    <span className="font-medium text-slate-800 text-sm">{p.name}</span>
+                    {added && <span className="ml-auto text-xs text-slate-500">Added</span>}
+                    {loading === p.id && <span className="ml-auto text-xs text-slate-500">…</span>}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
 
       {connected.length === 0 ? (
         <div className="card-bubble p-12 text-center">
-          <p className="text-slate-500 mb-4">Connect apps to personalize your answers.</p>
-          <button type="button" onClick={() => setShowAddModal(true)} className="btn-ghost">
-            Add connection
-          </button>
+          <p className="text-slate-500">Connect apps to personalize your answers.</p>
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
@@ -116,46 +169,6 @@ export function ConnectionsGrid({
         </div>
       )}
 
-      {showAddModal && (
-        <>
-          <div
-            className="fixed inset-0 bg-slate-900/20 backdrop-blur-sm z-30"
-            onClick={() => setShowAddModal(false)}
-          />
-          <div className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-40 w-full max-w-sm mx-4">
-            <div className="card-bubble p-6 shadow-xl">
-              <h3 className="font-semibold text-slate-800 mb-4">Add connection</h3>
-              <ul className="space-y-2">
-                {PROVIDERS.map((p) => {
-                  const added = connectedIds.has(p.id);
-                  return (
-                    <li key={p.id}>
-                      <button
-                        type="button"
-                        onClick={() => !added && addConnection(p.id)}
-                        disabled={added || loading === p.id}
-                        className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-white/60 transition text-left disabled:opacity-60 disabled:cursor-default"
-                      >
-                        <AppLogo providerId={p.id} />
-                        <span className="font-medium text-slate-800">{p.name}</span>
-                        {added && <span className="ml-auto text-xs text-slate-500">Added</span>}
-                        {loading === p.id && <span className="ml-auto text-xs text-slate-500">…</span>}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-              <button
-                type="button"
-                onClick={() => setShowAddModal(false)}
-                className="mt-4 w-full btn-ghost py-2"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </>
-      )}
     </div>
   );
 }
